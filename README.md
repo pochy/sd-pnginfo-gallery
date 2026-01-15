@@ -1,42 +1,60 @@
 # SD PNGInfo LAN Gallery
 
-Stable Diffusion（A1111 / Forge / reForge / ComfyUI など）で生成した **PNG画像を LAN 内ブラウザから閲覧**し、
-**埋め込まれたプロンプト・Negative Prompt・生成パラメータを表示／コピー**できる軽量ギャラリーです。
+A lightweight **LAN-only gallery** for browsing Stable Diffusion–generated images and **viewing / copying embedded PNG metadata** (prompt, negative prompt, and generation parameters) directly from your browser.
 
-> 特徴：
->
-> * Node.js（Express）だけで動作
-> * LAN 内公開（外部トンネル不要）
-> * サムネ一覧＋フォルダ移動
-> * PNG の `tEXt / iTXt / zTXt` からメタ情報を抽出
-> * Others を **Core（主要項目）** と **Other KV（残り）** に分離
+This project is inspired by tools like *sd-pnginfo-viewer*, but is designed to be **self-hosted, fast, and dependency-light**, using only Node.js + Express.
 
 ---
 
-## デモイメージ
+## Screenshots
 
-* 左：画像サムネ一覧（最新順）
-* 右：PNG Info
+> 📸 The screenshots below assume a typical desktop browser view.
 
-  * Prompt / Negative prompt
-  * **Core**（Steps / Sampler / CFG / Seed / Size / Model / VAE …）
-  * Other KV（テーブル表示）
-  * ワンクリックコピー
+### Gallery View
+
+![Gallery View](./screenshots/gallery.png)
+
+* Thumbnail grid sorted by latest images
+* Folder navigation (txt2img / img2img / subfolders)
+* Click to open original image in a new tab
+
+### PNG Info Panel
+
+![PNG Info Panel](./screenshots/pnginfo.png)
+
+* Prompt (multi-line supported)
+* Negative prompt
+* **Core parameters** (Steps, Sampler, CFG, Seed, Size, Model, etc.)
+* Other parameters as a key/value table
+* One-click copy buttons
 
 ---
 
-## 動作要件
+## Features
 
-* Node.js 18 以上（推奨）
-* LAN 内ネットワーク
-* PNG にメタ情報が埋め込まれていること
+* 🖼️ Thumbnail-based image gallery
+* 📁 Folder navigation
+* 🧠 Reads PNG metadata from `tEXt / iTXt / zTXt` chunks
+* ✂️ Copy-friendly UI for prompts and parameters
+* 🧩 Parameters are **cleanly separated**:
 
-> ⚠️ 生成後に画像を保存し直す・圧縮する・SNSに送ると、
-> メタ情報（PNGチャンク）が削除される場合があります。
+  * **Core**: commonly edited / reused fields
+  * **Other KV**: remaining parameters in a readable table
+* 🚀 Zero database, zero build step
+* 🔒 LAN-only usage (no external tunnels)
 
 ---
 
-## インストール
+## Requirements
+
+* Node.js **18+** (recommended)
+* Stable Diffusion–generated **PNG images with embedded metadata**
+
+⚠️ If images are re-saved, compressed, or sent via chat/SNS, PNG metadata may be stripped.
+
+---
+
+## Installation
 
 ```bash
 mkdir sd-pnginfo-lan && cd sd-pnginfo-lan
@@ -44,49 +62,64 @@ npm init -y
 npm install express
 ```
 
-`server.js` を作成し、リポジトリのコードを配置してください。
+Create `server.js` and paste the server code from this repository.
 
 ---
 
-## 起動方法
+## Usage
 
 ```bash
 ROOT_DIR="/path/to/stable-diffusion/outputs" PORT=8080 node server.js
 ```
 
-* `ROOT_DIR` : 公開したい画像フォルダ
+### Environment Variables
 
-  * 例（A1111 / reForge）: `outputs/txt2img-images`
-  * 例（ComfyUI）: `output`
-* `PORT` : 任意（デフォルト 8080）
+| Name       | Description                           |
+| ---------- | ------------------------------------- |
+| `ROOT_DIR` | Directory containing generated images |
+| `PORT`     | HTTP port (default: 8080)             |
 
-ブラウザからアクセス：
+### Example Paths
+
+* **A1111 / Forge / reForge**
+  `outputs/txt2img-images`
+
+* **ComfyUI**
+  `output`
+
+Open in browser:
 
 ```
-http://<サーバーPCのIP>:8080
+http://<SERVER_LAN_IP>:8080
 ```
 
 ---
 
-## 機能一覧
+## PNG Info Details
 
-### 画像閲覧
+### Supported
 
-* サムネイルのタイル表示
-* フォルダ移動（親フォルダに戻る対応）
-* クリックで原寸表示（別タブ）
+* PNG images
+* Metadata stored in:
 
-### PNG Info 表示
+  * `tEXt`
+  * `iTXt`
+  * `zTXt`
+* `parameters` key (A1111 / Forge / reForge format)
 
-* Prompt（複数行対応）
-* Negative prompt
-* Others（生成パラメータ）
+### Displayed Fields
 
-### Others の整理
+#### Prompt
 
-#### Core（主要項目）
+* Original prompt (multi-line preserved)
 
-以下のキーを自動抽出して入力欄として表示します：
+#### Negative Prompt
+
+* Extracted from `Negative prompt:` section
+
+#### Core Parameters
+
+Displayed as editable input fields (only if present):
 
 * Steps
 * Sampler
@@ -99,50 +132,36 @@ http://<サーバーPCのIP>:8080
 * Denoising strength
 * Hires upscale / Hires upscaler
 
-※ 値が存在するもののみ表示
+#### Other Parameters
 
-#### Other KV
+* Remaining parameters shown as a Key / Value table
 
-* Core に含まれないキーを **Key / Value テーブル**で表示
-* 読みやすく整理
+---
 
-### コピー機能
+## Copy Options
 
 * Copy Prompt
-* Copy Negative
-* **Copy Core（Key: Value 形式）**
-* Copy Other KV
-* Copy Raw（A1111形式そのまま）
-* Copy All（Prompt + Negative + Params）
+* Copy Negative Prompt
+* **Copy Core Parameters** (`Key: Value` per line)
+* Copy Other Parameters
+* Copy Raw (original A1111-style line)
+* Copy All (Prompt + Negative + Parameters)
 
 ---
 
-## 対応フォーマット
+## Troubleshooting
 
-### 対応
+### "No parameters found"
 
-* PNG
+This usually means the PNG has **no embedded metadata**.
 
-  * `tEXt` / `iTXt` / `zTXt`
-  * `parameters` キー（A1111 / Forge / reForge）
+Check:
 
-### 非対応（または制限あり）
+1. Metadata saving is enabled in your SD UI
+2. The image is the original generated PNG
+3. The image was not re-saved by another app
 
-* メタ情報を含まない PNG
-* JPG / WebP（現状は未対応）
-* ComfyUI で workflow/prompt を PNG に保存していない場合
-
----
-
-## メタ情報が表示されない場合
-
-以下を確認してください：
-
-1. 生成UIの設定で **PNGメタ保存が有効**になっているか
-2. 生成直後のオリジナルPNGを見ているか
-3. 画像を別アプリで再保存していないか
-
-### PNGチャンク確認（任意）
+### Verify PNG chunks manually
 
 ```bash
 python3 - <<'PY'
@@ -155,38 +174,39 @@ print(sorted(s))
 PY your.png
 ```
 
-`tEXt / iTXt / zTXt` が出なければ、メタ情報は含まれていません。
+If `tEXt / iTXt / zTXt` are missing, metadata is not present.
 
 ---
 
-## セキュリティ注意
+## Security Notes
 
-* 本ツールは **LAN 内利用前提**です
-* ルーターのポート開放はしないでください
-* 必要に応じて OS ファイアウォールでポート制御してください
-
----
-
-## 今後の拡張アイデア
-
-* Width / Height 分離表示
-* Sampler / Scheduler 分離
-* ComfyUI workflow / prompt 表示対応
-* 検索（prompt / model / sampler）
-* Basic認証
-* モバイルUI最適化
+* Designed for **LAN-only usage**
+* Do NOT expose directly to the internet
+* No authentication by default
+* Use OS-level firewall rules if needed
 
 ---
 
-## ライセンス
+## Future Improvements
+
+* Width / Height split from Size
+* Sampler / Scheduler separation
+* ComfyUI workflow / prompt support
+* Search (prompt / model / sampler)
+* Basic authentication
+* Mobile UI optimizations
+
+---
+
+## License
 
 MIT License
 
 ---
 
-## 作者向けメモ
+## Notes for Developers
 
-* Node.js / Express
-* PNG チャンクを自前パース
-* A1111系 parameters 文字列をヒューリスティック解析
-* 依存を極力増やさない設計
+* Node.js + Express only
+* Custom PNG chunk parser (no heavy dependencies)
+* Heuristic parsing of A1111-style `parameters`
+* Optimized for readability and copy-paste workflows
