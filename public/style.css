@@ -1,0 +1,29 @@
+html,body{height:100%; margin:0; padding:0;}
+body{font-family:system-ui, sans-serif; margin:16px; overflow-y:hidden;}
+.top{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.pill{border:1px solid #ddd; border-radius:999px; padding:6px 10px; text-decoration:none; cursor:pointer; background:#fff;}
+.layout{display:grid; grid-template-columns: 1.2fr 0.8fr; gap:16px; margin-top:14px;}
+@media (max-width: 980px){ .layout{grid-template-columns: 1fr;} }
+.layout > div:first-child{position:relative; max-height:calc(100vh - 100px); overflow:hidden;}
+.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; overflow-y:auto; max-height:calc(100vh - 120px);}
+.card{border:1px solid #ddd; border-radius:12px; padding:8px; overflow:hidden;}
+img{width:100%; height:200px; object-fit:cover; border-radius:10px; display:block; background:#f6f6f6;}
+.name{font-size:12px; margin-top:6px; opacity:.8; word-break:break-all;}
+.panel{border:1px solid #ddd; border-radius:12px; padding:12px; position:sticky; top:12px; max-height:calc(100vh - 120px); overflow-y:auto;}
+textarea{width:100%; min-height:320px; border:1px solid #ddd; border-radius:10px; padding:10px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; box-sizing:border-box; overflow-x:auto; overflow-y:auto; word-wrap:break-word; white-space:pre-wrap;}
+.row{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;}
+.muted{opacity:.7; font-size:12px;}
+.folders{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; flex-shrink:0;}
+.core{display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;}
+@media (max-width: 980px){ .core{grid-template-columns: 1fr;} }
+.field{display:flex; flex-direction:column; gap:4px;}
+.field label{font-size:12px; opacity:.75;}
+.field input{
+  border:1px solid #ddd; border-radius:10px; padding:8px 10px;
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px;
+}
+.kv{border:1px solid #ddd; border-radius:12px; overflow:hidden; margin-top:8px;}
+.kv table{width:100%; border-collapse:collapse; font-size:12px;}
+.kv td{border-top:1px solid #eee; padding:8px 10px; vertical-align:top;}
+.kv td.k{width:38%; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; opacity:.85;}
+.kv td.v{font-family:ui-monospace, SFMono-Regular, Menlo, monospace;}

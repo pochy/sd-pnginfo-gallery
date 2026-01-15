@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SD PNGInfo LAN Gallery</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="top">
+    <strong>SD PNGInfo LAN Gallery</strong>
+    <span class="muted" id="cwd"></span>
+    <button class="pill" id="reload">Reload</button>
+    <button class="pill" id="copyAll">Copy All (A1111 format)</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="folders" id="folders"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="muted" id="selectedFile">No selection</div>
+
+      <h3 style="margin:10px 0 6px;">Prompt</h3>
+      <textarea id="prompt" placeholder="Select a PNG image..."></textarea>
+      <div class="row">
+        <button class="pill" data-copy="prompt">Copy Prompt</button>
+      </div>
+
+      <h3 style="margin:10px 0 6px;">Negative prompt</h3>
+      <textarea id="negative" placeholder="Select a PNG image..."></textarea>
+      <div class="row">
+        <button class="pill" data-copy="negative">Copy Negative</button>
+      </div>
+
+      <h3 style="margin:10px 0 6px;">Others</h3>
+
+      <div class="muted">Core</div>
+      <div id="coreFields" class="core"></div>
+
+      <div class="row">
+        <button class="pill" id="copyCore">Copy Core (Key: Value)</button>
+      </div>
+
+      <div class="muted" style="margin-top:10px;">All params (raw)</div>
+      <textarea id="others" placeholder="Steps / Sampler / CFG / Seed / Size ..."></textarea>
+      <div class="row">
+        <button class="pill" data-copy="others">Copy Raw</button>
+      </div>
+
+      <div class="muted" style="margin-top:10px;">Other keys</div>
+      <div id="kvTable" class="kv"></div>
+
+      <div class="row">
+        <button class="pill" id="copyKv">Copy Other KV</button>
+      </div>
+
+      <div class="muted" id="toast" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+<script src="/script.js"></script>
+</body>
+</html>
