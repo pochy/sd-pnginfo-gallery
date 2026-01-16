@@ -8,6 +8,7 @@ const app = express();
 const ROOT_DIR = process.env.ROOT_DIR || "/path/to/outputs";
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || "0.0.0.0";
+const clients = new Set();
 
 function safeJoin(root, reqPath) {
   const p = path.normalize(reqPath || "").replace(/^(\.\.(\/|\\|$))+/, "");
@@ -22,6 +23,111 @@ function isPng(name) {
 
 app.use("/files", express.static(ROOT_DIR, { fallthrough: false }));
 app.use(express.static(path.join(__dirname, "public")));
+
+// ---- SSE (hot reload) ----
+
+app.get("/api/events", (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders?.();
+  res.write(`retry: 2000\n`);
+
+  clients.add(res);
+  res.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`);
+
+  const keepAlive = setInterval(() => {
+    if (res.writableEnded) return;
+    res.write(": ping\n\n");
+  }, 15000);
+
+  req.on("close", () => {
+    clearInterval(keepAlive);
+    clients.delete(res);
+  });
+});
+
+function broadcastChange(payload) {
+  const data = `data: ${JSON.stringify(payload)}\n\n`;
+  for (const res of clients) {
+    res.write(data);
+  }
+}
+
+// ファイル変更を検知して SSE で通知（簡易ホットリロード）
+const watchers = new Map();
+let changeTimer = null;
+
+function scheduleChangeNotice(relPath) {
+  if (changeTimer) return;
+  changeTimer = setTimeout(() => {
+    changeTimer = null;
+    broadcastChange({ type: "change", dir: relPath || "" });
+  }, 300);
+}
+
+function watchDir(dir) {
+  if (watchers.has(dir)) return;
+  try {
+    const watcher = fs.watch(dir, { persistent: false }, (eventType, filename) => {
+      const name = filename ? filename.toString() : "";
+      const full = name ? path.join(dir, name) : null;
+      let relevant = false;
+
+      if (full && fs.existsSync(full)) {
+        try {
+          const st = fs.statSync(full);
+          if (st.isDirectory()) {
+            // 新しいサブフォルダも監視対象にする
+            watchDir(full);
+            relevant = true;
+          } else if (st.isFile() && isImage(full)) {
+            relevant = true;
+          }
+        } catch (e) {
+          // ignore
+        }
+      } else {
+        // 削除・リネーム
+        relevant = true;
+      }
+
+      if (relevant) {
+        const rel = path.relative(ROOT_DIR, dir).replace(/\\/g, "/");
+        scheduleChangeNotice(rel);
+      }
+    });
+    watcher.on("error", (err) => {
+      console.warn("watch error:", dir, err.message);
+      watchers.delete(dir);
+    });
+    watchers.set(dir, watcher);
+  } catch (e) {
+    console.warn("failed to watch:", dir, e.message);
+  }
+}
+
+function initWatchers() {
+  if (!fs.existsSync(ROOT_DIR)) {
+    console.warn("ROOT_DIR not found, watch disabled:", ROOT_DIR);
+    return;
+  }
+  const stack = [ROOT_DIR];
+  while (stack.length) {
+    const d = stack.pop();
+    watchDir(d);
+    try {
+      const entries = fs.readdirSync(d, { withFileTypes: true });
+      for (const ent of entries) {
+        if (ent.isDirectory()) {
+          stack.push(path.join(d, ent.name));
+        }
+      }
+    } catch (e) {
+      console.warn("scan error:", d, e.message);
+    }
+  }
+}
 
 app.get("/api/list", (req, res) => {
   const rel = String(req.query.dir || "");
@@ -310,4 +416,5 @@ function parseA1111Parameters(parameters) {
 app.listen(PORT, HOST, () => {
   console.log(`Serving: ${ROOT_DIR}`);
   console.log(`Open (LAN): http://<YOUR_LAN_IP>:${PORT}`);
+  initWatchers();
 });

@@ -9,6 +9,7 @@
   <div class="top">
     <strong>SD PNGInfo LAN Gallery</strong>
     <span class="muted" id="cwd"></span>
+    <span class="pill live" id="liveStatus">Live: connecting...</span>
     <button class="pill" id="reload">Reload</button>
     <button class="pill" id="copyAll">Copy All (A1111 format)</button>
   </div>
@@ -59,6 +60,13 @@
       <div class="muted" id="toast" style="margin-top:8px;"></div>
     </div>
   </div>
+
+<div id="modal" class="modal-overlay">
+  <span class="modal-close">&times;</span>
+  <span class="modal-nav prev">&lt;</span>
+  <span class="modal-nav next">&gt;</span>
+  <img class="modal-content" id="modal-img">
+</div>
 
 <script src="/script.js"></script>
 </body>

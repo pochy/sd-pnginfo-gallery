@@ -16,14 +16,14 @@ This project is inspired by tools like *sd-pnginfo-viewer*, but is designed to b
 
 * Thumbnail grid sorted by latest images
 * Folder navigation (txt2img / img2img / subfolders)
-* Click to open original image in a new tab
+* Click to open image in a modal viewer (previously opened in a new tab)
 
 ### PNG Info Panel
 
 ![PNG Info Panel](./screenshots/pnginfo.png)
 
-* Prompt (multi-line supported)
-* Negative prompt
+* Prompt (multi-line supported, auto-resizable)
+* Negative prompt (multi-line supported, auto-resizable)
 * **Core parameters** (Steps, Sampler, CFG, Seed, Size, Model, etc.)
 * Other parameters as a key/value table
 * One-click copy buttons
@@ -33,15 +33,31 @@ This project is inspired by tools like *sd-pnginfo-viewer*, but is designed to b
 ## Features
 
 * 🖼️ Thumbnail-based image gallery
+  * Selected image is highlighted
+  * Keyboard navigation (ArrowLeft/Right)
 * 📁 Folder navigation
 * 🧠 Reads PNG metadata from `tEXt / iTXt / zTXt` chunks
 * ✂️ Copy-friendly UI for prompts and parameters
 * 🧩 Parameters are **cleanly separated**:
-
   * **Core**: commonly edited / reused fields
   * **Other KV**: remaining parameters in a readable table
+* ♻️ Hot reload: browser auto-refreshes when files/folders under `ROOT_DIR` change
 * 🚀 Zero database, zero build step
 * 🔒 LAN-only usage (no external tunnels)
+
+### Modal Image Viewer
+
+* Click any image thumbnail to open a large preview in a modal dialog.
+* Keyboard navigation:
+  * `Esc` to close the modal (also by clicking outside the image).
+  * `Enter` to open the modal for the currently selected grid item.
+  * `ArrowLeft` / `ArrowRight` to navigate between images within the modal.
+* Navigation buttons (`<` / `>`) also available in the modal.
+
+### UI/UX Improvements
+
+* Auto-resizable textareas for Prompt and Negative Prompt.
+* Overall refreshed modern design (spacing, colors, shadows, hover effects).
 
 ---
 
@@ -111,11 +127,11 @@ http://<SERVER_LAN_IP>:8080
 
 #### Prompt
 
-* Original prompt (multi-line preserved)
+* Original prompt (multi-line preserved, auto-resizable textarea)
 
 #### Negative Prompt
 
-* Extracted from `Negative prompt:` section
+* Extracted from `Negative prompt:` section (auto-resizable textarea)
 
 #### Core Parameters
 
@@ -187,17 +203,6 @@ If `tEXt / iTXt / zTXt` are missing, metadata is not present.
 
 ---
 
-## Future Improvements
-
-* Width / Height split from Size
-* Sampler / Scheduler separation
-* ComfyUI workflow / prompt support
-* Search (prompt / model / sampler)
-* Basic authentication
-* Mobile UI optimizations
-
----
-
 ## License
 
 MIT License
@@ -210,3 +215,4 @@ MIT License
 * Custom PNG chunk parser (no heavy dependencies)
 * Heuristic parsing of A1111-style `parameters`
 * Optimized for readability and copy-paste workflows
+* Enhanced UI/UX for better browsing and interaction
